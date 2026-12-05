@@ -99,10 +99,24 @@ Borrándolo, el reconnect emite un QR nuevo y alguien lo escanea desde Clicnet.
 
 ### La versión está fijada exacta
 
-`baileys` está pineado en **6.7.24**, sin `^`. El dist-tag `latest` del paquete
-apunta a `7.0.0-rc14` (un *release candidate*) y la última estable está
-etiquetada `legacy`, así que un `npm install` descuidado se trae un RC. En algún
-momento hay que migrar a la v7 — no dejar que pase solo.
+`baileys` está pineado en **7.0.2**, sin `^`: cada versión trae embebida la
+versión de WhatsApp Web con la que se presenta, y conviene que cambie cuando lo
+decidimos nosotros y no en un `npm install` cualquiera.
+
+### `desconectado (405)` en loop = versión de Baileys vencida
+
+WhatsApp deja de aceptar las versiones viejas de WhatsApp Web. Cuando le pasa a
+la que trae Baileys, el socket cierra con `Connection Failure` 405 antes de
+autenticarse, el servicio reintenta cada 3s para siempre y en Clicnet se ve
+"Sin sesión" con el latido al día. Pasó en diciembre de 2026 con la 6.7.24.
+
+No es la sesión ni el celular: **redeployar, reiniciar o re-vincular no arregla
+nada**. Se arregla subiendo `baileys`. Para confirmarlo sin tocar la sesión de
+producción, `node spike/probar-adaptador.mjs` usa credenciales vacías: si la
+versión está vencida no llega a pedir el código de vinculación.
+
+Un 405 no borra el auth state (eso sólo pasa en `loggedOut`), así que al subir
+de versión la sesión del volumen sigue ahí.
 
 ## Deploy en Railway
 
